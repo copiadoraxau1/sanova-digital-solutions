@@ -34,4 +34,140 @@ section{padding:84px 0}.head{text-align:center;max-width:690px;margin:0 auto 44p
 <p>Correo: <a href="mailto:contacto@sanovadigitalsolutions.com">contacto@sanovadigitalsolutions.com</a></p>
   </div></section>
 </main><footer><div class="wrap foot"><div><strong>SANOVA</strong> · DIGITAL SOLUTIONS</div><div>Impulsamos negocios. Construimos oportunidades.</div><div>© 2026 SANOVA. Todos los derechos reservados.</div></div></footer>
-</body></html>
+
+<style>
+#sanova-chat-button {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 9999;
+  background: #20c5c0;
+  color: #08182d;
+  border: 0;
+  border-radius: 30px;
+  padding: 15px 22px;
+  font-weight: bold;
+  cursor: pointer;
+}
+#sanova-chat {
+  display: none;
+  position: fixed;
+  right: 22px;
+  bottom: 85px;
+  width: min(350px, calc(100vw - 32px));
+  height: 450px;
+  z-index: 9999;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 8px 35px #0004;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+}
+#sanova-chat header {
+  background: #08182d;
+  color: white;
+  padding: 16px;
+  font-weight: bold;
+}
+#sanova-messages {
+  height: 320px;
+  overflow-y: auto;
+  padding: 12px;
+  color: #17263a;
+  font-size: 14px;
+}
+.sanova-msg {
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 10px;
+  background: #edf4f6;
+  white-space: pre-wrap;
+}
+#sanova-chat form {
+  display: flex;
+  padding: 10px;
+  gap: 6px;
+}
+#sanova-chat input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+#sanova-chat form button {
+  background: #20c5c0;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px;
+  cursor: pointer;
+}
+</style>
+
+<button id="sanova-chat-button" type="button">Habla con SANOVA AI</button>
+
+<div id="sanova-chat">
+  <header>
+    SANOVA AI · Asesor digital
+    <button id="sanova-close" type="button" style="float:right">✕</button>
+  </header>
+  <div id="sanova-messages">
+    <div class="sanova-msg">
+      ¡Hola! Soy SANOVA AI. ¿Cómo puedo ayudarte a impulsar tu negocio?
+    </div>
+  </div>
+  <form id="sanova-form">
+    <input id="sanova-input" placeholder="Escribe tu mensaje..." required>
+    <button type="submit">Enviar</button>
+  </form>
+</div>
+
+<script>
+const chat = document.getElementById("sanova-chat");
+const messages = document.getElementById("sanova-messages");
+
+document.getElementById("sanova-chat-button").onclick = () => {
+  chat.style.display = "block";
+};
+
+document.getElementById("sanova-close").onclick = () => {
+  chat.style.display = "none";
+};
+
+document.getElementById("sanova-form").onsubmit = async (event) => {
+  event.preventDefault();
+
+  const input = document.getElementById("sanova-input");
+  const message = input.value.trim();
+  if (!message) return;
+
+  const userMessage = document.createElement("div");
+  userMessage.className = "sanova-msg";
+  userMessage.textContent = "Tú: " + message;
+  messages.appendChild(userMessage);
+  input.value = "";
+  messages.scrollTop = messages.scrollHeight;
+
+  const loading = document.createElement("div");
+  loading.className = "sanova-msg";
+  loading.textContent = "SANOVA AI está escribiendo...";
+  messages.appendChild(loading);
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message })
+    });
+
+    const data = await response.json();
+    loading.textContent = data.reply || data.error || "No pude responder.";
+  } catch (error) {
+    loading.textContent = "No pude conectar. Inténtalo nuevamente.";
+  }
+
+  messages.scrollTop = messages.scrollHeight;
+};
+</script>
+
+  </body></html>
